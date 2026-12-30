@@ -1,0 +1,6 @@
+booking_reference,booking_date,customer_name,destination,booking_amount,supplier_cost,agent_commission,payment_status,booking_status
+BK001,2026-12-01,Anu Nair,Goa,25000,19000,1500,PAID,CONFIRMED
+BK002,2026-12-03,Rahul Menon,Dubai,80000,65000,4000,PENDING,CONFIRMED
+BK003,2026-12-05,Meera Das,Manali,30000,24000,1800,refunded,cancelled
+BK001,2026-12-06,Duplicate Person,Goa,100,50,5,PAID,CONFIRMED
+BK004,wrong-date,Bad Row,Ooty,-10,50,5,PAID,CONFIRMED
