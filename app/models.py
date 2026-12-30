@@ -23,6 +23,7 @@ class Transaction(Base):
     agent_commission: Mapped[Decimal] = mapped_column(Numeric(12, 2))
     payment_status: Mapped[str] = mapped_column(String(20), index=True)
     booking_status: Mapped[str] = mapped_column(String(20), index=True)
+    agent_name: Mapped[str] = mapped_column(String(100), default="Unassigned", index=True)
 
 
 class User(Base):

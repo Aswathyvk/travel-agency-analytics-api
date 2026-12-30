@@ -30,6 +30,7 @@ class TransactionIn(BaseModel):
     agent_commission: Decimal = Field(ge=0, max_digits=12, decimal_places=2)
     payment_status: PaymentStatus
     booking_status: BookingStatus
+    agent_name: str = Field("Unassigned", min_length=1, max_length=100)
 
     @field_validator("payment_status", "booking_status", mode="before")
     @classmethod
@@ -55,3 +56,44 @@ class ImportResult(BaseModel):
     imported: int
     failed: int
     errors: list[RowError]
+
+
+class Dashboard(BaseModel):
+    total_bookings: int
+    confirmed_bookings: int
+    cancelled_bookings: int
+    total_revenue: float
+    supplier_cost: float
+    agent_commission: float
+    gross_profit: float
+    refunded_amount: float
+    top_destination: str | None
+    average_booking_value: float
+
+
+class MonthSummary(BaseModel):
+    month: str
+    bookings: int
+    revenue: float
+    profit: float
+
+
+class DestinationStats(BaseModel):
+    destination: str
+    bookings: int
+    revenue: float
+    profit: float
+
+
+class DestinationReport(BaseModel):
+    top_by_revenue: list[DestinationStats]
+    top_by_bookings: list[DestinationStats]
+    most_profitable: list[DestinationStats]
+
+
+class AgentStats(BaseModel):
+    agent_name: str
+    bookings: int
+    revenue: float
+    commission: float
+    average_booking_value: float

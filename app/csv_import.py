@@ -8,7 +8,8 @@ from sqlalchemy.orm import Session
 from app.models import Transaction
 from app.schemas import ImportResult, RowError, TransactionIn
 
-REQUIRED = list(TransactionIn.model_fields)
+COLUMNS = list(TransactionIn.model_fields)
+REQUIRED = [n for n, f in TransactionIn.model_fields.items() if f.is_required()]
 
 
 def import_csv(content: bytes, db: Session) -> ImportResult:
@@ -32,7 +33,9 @@ def import_csv(content: bytes, db: Session) -> ImportResult:
     for row_number, row in enumerate(reader, start=2):  # row 1 is the header
         total += 1
         try:
-            data = TransactionIn(**{name: row[name] for name in REQUIRED})
+            # empty optional cell (agent_name) is left out, so the default is used
+            values = {n: row[n] for n in COLUMNS if n in row and (n in REQUIRED or row[n])}
+            data = TransactionIn(**values)
         except ValidationError as exc:
             message = "; ".join(f"{e['loc'][0]}: {e['msg']}" for e in exc.errors())
             errors.append(RowError(row=row_number, error=message))
