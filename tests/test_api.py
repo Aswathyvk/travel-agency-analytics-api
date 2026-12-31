@@ -1,6 +1,7 @@
 import os
 from pathlib import Path
 
+os.environ["SECRET_KEY"] = "test-only-key-" + "x" * 32
 os.environ["DATABASE_URL"] = "sqlite:///./test.db"  # never touch the real database
 
 import pytest

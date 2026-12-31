@@ -135,3 +135,11 @@ Settings are in `app/config.py`. Environment variables: `DATABASE_URL`, `SECRET_
 
 - A CSV file over the limit gets error 413.
 - A new password needs at least 8 characters with a capital, a small letter, a number and a symbol.
+
+## Secret key (needed before first run)
+
+Create a `.env` file with your own key. It is not committed to Git.
+
+```powershell
+python -c "import secrets; open('.env','w').write('SECRET_KEY='+secrets.token_hex(32))"
+```

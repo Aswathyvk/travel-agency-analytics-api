@@ -7,3 +7,4 @@ pytest
 httpx
 pyjwt
 bcrypt
+python-dotenv
