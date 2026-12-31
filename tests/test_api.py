@@ -22,7 +22,7 @@ ROW = {
 def clean_db():
     Base.metadata.drop_all(engine)
     Base.metadata.create_all(engine)
-    user = {"username": "tester", "password": "test-pass-123"}
+    user = {"username": "tester", "password": "Test@12345"}
     client.post("/api/v1/auth/register", json=user)
     token = client.post("/api/v1/auth/login", data=user).json()["access_token"]
     client.headers["Authorization"] = f"Bearer {token}"
@@ -57,3 +57,13 @@ def test_login_required():
     assert client.get(URL).status_code == 401
     bad = {"username": "tester", "password": "wrong-pass"}
     assert client.post("/api/v1/auth/login", data=bad).status_code == 401
+
+def test_csv_too_large():
+    big = b"x" * (5 * 1024 * 1024 + 1)
+    res = client.post(f"{URL}/import", files={"file": ("big.csv", big)})
+    assert res.status_code == 413
+
+
+def test_weak_password_rejected():
+    weak = {"username": "weakuser", "password": "12345678"}
+    assert client.post("/api/v1/auth/register", json=weak).status_code == 422

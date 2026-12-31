@@ -5,6 +5,7 @@ from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app import config
 from app.auth import current_user
 from app.csv_import import import_csv
 from app.database import get_db
@@ -78,8 +79,11 @@ def list_transactions(
 def import_transactions(file: UploadFile = File(...), db: Session = Depends(get_db)):
     if not (file.filename or "").lower().endswith(".csv"):
         raise HTTPException(400, "Please upload a .csv file")
+    content = file.file.read(config.MAX_CSV_BYTES + 1)  # never read more than needed
+    if len(content) > config.MAX_CSV_BYTES:
+        raise HTTPException(413, f"File too large. Limit is {config.MAX_CSV_MB} MB")
     try:
-        return import_csv(file.file.read(), db)
+        return import_csv(content, db)
     except ValueError as exc:
         raise HTTPException(400, str(exc))
 

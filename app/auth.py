@@ -1,5 +1,3 @@
-import os
-import secrets
 from datetime import datetime, timedelta, timezone
 
 import bcrypt
@@ -11,11 +9,11 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.config import SECRET_KEY, TOKEN_MINUTES
 from app.database import get_db
 from app.models import User
 
 # Set SECRET_KEY on a real server. Without it, a restart logs everyone out.
-SECRET_KEY = os.getenv("SECRET_KEY") or secrets.token_hex(32)
 ALGORITHM = "HS256"
 
 router = APIRouter(prefix="/api/v1/auth", tags=["auth"])
@@ -31,6 +29,9 @@ class UserIn(BaseModel):
     def not_too_long(cls, value):
         if len(value.encode()) > 72:  # bcrypt limit
             raise ValueError("Password is too long")
+        rules = [str.isupper, str.islower, str.isdigit, lambda c: not c.isalnum() and not c.isspace()]
+        if not all(any(rule(c) for c in value) for rule in rules):
+            raise ValueError("Password needs a capital, a small letter, a number and a symbol")
         return value
 
 
@@ -52,7 +53,7 @@ def login(form: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get
     password = form.password.encode()
     if not user or len(password) > 72 or not bcrypt.checkpw(password, user.password_hash.encode()):
         raise HTTPException(401, "Wrong username or password")
-    expires = datetime.now(timezone.utc) + timedelta(minutes=60)
+    expires = datetime.now(timezone.utc) + timedelta(minutes=TOKEN_MINUTES)
     token = jwt.encode({"sub": user.username, "exp": expires}, SECRET_KEY, algorithm=ALGORITHM)
     return {"access_token": token, "token_type": "bearer"}
 

@@ -1,9 +1,8 @@
-import os
-
 from sqlalchemy import create_engine
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
-DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./travel.db")
+from app.config import DATABASE_URL
+
 
 # SQLite needs this extra setting with FastAPI. Other databases do not.
 connect_args = {"check_same_thread": False} if DATABASE_URL.startswith("sqlite") else {}

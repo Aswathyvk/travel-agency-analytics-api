@@ -128,3 +128,10 @@ Tests use a separate `test.db`, so real data is not touched.
 ## AI assistance
 
 AI tools (Claude) were used to help write code, tests and documentation.
+
+## Settings, limits and password rules
+
+Settings are in `app/config.py`. Environment variables: `DATABASE_URL`, `SECRET_KEY`, `TOKEN_MINUTES` (default 60), `MAX_CSV_MB` (default 5).
+
+- A CSV file over the limit gets error 413.
+- A new password needs at least 8 characters with a capital, a small letter, a number and a symbol.
